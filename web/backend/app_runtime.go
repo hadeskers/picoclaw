@@ -4,10 +4,13 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
+	"os/signal"
+	"syscall"
 	"time"
 
 	"github.com/sipeed/picoclaw/pkg/logger"
-	"github.com/sipeed/picoclaw/web/backend/utils"
+	webview "github.com/webview/webview_go"
 )
 
 const (
@@ -62,5 +65,31 @@ func openBrowser() error {
 	if target == "" {
 		return fmt.Errorf("server address not set")
 	}
-	return utils.OpenBrowser(target)
+
+	w := webview.New(false)
+	if w == nil {
+		return fmt.Errorf("failed to create webview")
+	}
+	defer w.Destroy()
+
+	w.SetTitle("PicoClaw")
+	w.SetSize(1024, 768, webview.HintNone)
+	w.Navigate(target)
+
+	// Xử lý phím tắt Ctr+C (SIGINT / SIGTERM) để tắt webview và app mượt mà
+	go func() {
+		sigChan := make(chan os.Signal, 1)
+		signal.Notify(sigChan, os.Interrupt, syscall.SIGTERM)
+		<-sigChan
+		w.Terminate()
+	}()
+
+	w.Run()
+
+	// Khi tắt cửa sổ / tiến trình, tự động shutdown app
+	logger.Info("Webview closed, shutting down...")
+	shutdownApp()
+	os.Exit(0)
+
+	return nil
 }
