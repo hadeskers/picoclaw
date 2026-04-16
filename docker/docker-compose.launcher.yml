@@ -1,0 +1,20 @@
+name: "picoclaw"
+
+services:
+  launcher:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.launcher
+    restart: unless-stopped
+    volumes:
+      - ./data:/root/.picoclaw
+      - npm-cache:/root/.npm
+    env_file:
+      - ../.env
+    ports:
+      - "18800:18800"
+      - "18790:18790"
+
+volumes:
+  workspace:
+  npm-cache: # Cache npm packages to speed up MCP server installations
