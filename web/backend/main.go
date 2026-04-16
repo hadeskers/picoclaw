@@ -72,6 +72,7 @@ func main() {
 	noBrowser = flag.Bool("no-browser", false, "Do not auto-open browser on startup")
 	lang := flag.String("lang", "", "Language: en (English) or zh (Chinese). Default: auto-detect from system locale")
 	console := flag.Bool("console", false, "Console mode, no GUI")
+	uiOnly := flag.String("ui-only", "", "Run only the UI pointing to this URL (Internal use)")
 
 	var debug bool
 	flag.BoolVar(&debug, "d", false, "Enable debug logging")
@@ -99,6 +100,12 @@ func main() {
 		fmt.Fprintf(os.Stderr, "      Run in the terminal with debug logs enabled\n")
 	}
 	flag.Parse()
+
+	// Handle internal ui-only mode
+	if *uiOnly != "" {
+		runUIOnly(*uiOnly)
+		return
+	}
 
 	// Initialize logger
 	picoHome := utils.GetPicoclawHome()

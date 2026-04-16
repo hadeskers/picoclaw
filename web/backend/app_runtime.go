@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"os/exec"
 	"os/signal"
 	"syscall"
 	"time"
@@ -66,9 +67,23 @@ func openBrowser() error {
 		return fmt.Errorf("server address not set")
 	}
 
+	// Lấy đường dẫn tới chính file thực thi này
+	exe, err := os.Executable()
+	if err != nil {
+		return err
+	}
+
+	// Chạy dưới dạng 1 tiến trình tách biệt để không đụng độ với System Tray
+	cmd := exec.Command(exe, "-ui-only", target)
+	return cmd.Start()
+}
+
+// runUIOnly is only called when -ui-only flag is provided
+func runUIOnly(target string) {
 	w := webview.New(false)
 	if w == nil {
-		return fmt.Errorf("failed to create webview")
+		fmt.Println("Failed to create webview")
+		os.Exit(1)
 	}
 	defer w.Destroy()
 
@@ -76,7 +91,7 @@ func openBrowser() error {
 	w.SetSize(1024, 768, webview.HintNone)
 	w.Navigate(target)
 
-	// Xử lý phím tắt Ctr+C (SIGINT / SIGTERM) để tắt webview và app mượt mà
+	// Xử lý phím tắt Ctr+C (SIGINT / SIGTERM)
 	go func() {
 		sigChan := make(chan os.Signal, 1)
 		signal.Notify(sigChan, os.Interrupt, syscall.SIGTERM)
@@ -85,11 +100,5 @@ func openBrowser() error {
 	}()
 
 	w.Run()
-
-	// Khi tắt cửa sổ / tiến trình, tự động shutdown app
-	logger.Info("Webview closed, shutting down...")
-	shutdownApp()
 	os.Exit(0)
-
-	return nil
 }
