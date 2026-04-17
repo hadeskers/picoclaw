@@ -47,8 +47,8 @@ const (
 var translations = map[Language]map[TranslationKey]string{
 	LanguageEnglish: {
 		AppTooltip:         "%s - Web Console",
-		MenuOpen:           "Open Console",
-		MenuOpenTooltip:    "Open PicoClaw console in browser",
+		MenuOpen:           "Show Dashboard",
+		MenuOpenTooltip:    "Show PicoClaw dashboard in browser",
 		MenuCopyToken:      "Copy dashboard token",
 		MenuCopyTokenHint:  "Copy the current web console access token to the clipboard",
 		MenuAbout:          "About",

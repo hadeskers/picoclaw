@@ -73,6 +73,10 @@ func openBrowser() error {
 		return err
 	}
 
+	if tryBringToFront() {
+		return nil
+	}
+
 	// Chạy dưới dạng 1 tiến trình tách biệt để không đụng độ với System Tray
 	cmd := exec.Command(exe, "-ui-only", target)
 	return cmd.Start()
@@ -88,6 +92,7 @@ func runUIOnly(target string) {
 	defer w.Destroy()
 
 	w.SetTitle("PicoClaw")
+	setWindowIcon(w)
 	w.SetSize(1024, 768, webview.HintNone)
 	w.Navigate(target)
 
